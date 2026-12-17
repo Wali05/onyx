@@ -15361,6 +15361,8 @@ export interface components {
             model?: string | null;
             /** Duration Seconds */
             duration_seconds?: number | null;
+            /** Persona Id */
+            persona_id?: number | null;
         };
         /**
          * ChatSubagentHistory
@@ -18159,6 +18161,11 @@ export interface components {
              * @default true
              */
             datetime_aware: boolean;
+            /**
+             * Allow Delegation
+             * @default false
+             */
+            allow_delegation: boolean;
             /** Search Start Date */
             search_start_date?: string | null;
             /** Integrations */
@@ -22245,6 +22252,11 @@ export interface components {
              * @default true
              */
             datetime_aware: boolean;
+            /**
+             * Allow Delegation
+             * @default false
+             */
+            allow_delegation: boolean;
         };
         /** PersonaUniqueUsersResponse */
         PersonaUniqueUsersResponse: {
@@ -22309,6 +22321,8 @@ export interface components {
             task_prompt: string;
             /** Datetime Aware */
             datetime_aware: boolean;
+            /** Allow Delegation */
+            allow_delegation?: boolean | null;
         };
         /** PersonaUserShare */
         PersonaUserShare: {
