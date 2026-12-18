@@ -4896,24 +4896,6 @@ export interface paths {
         patch: operations["update_channel_request"];
         trace?: never;
     };
-    "/persona/{persona_id}/avatar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Persona Avatar */
-        get: operations["get_persona_avatar"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Patch Persona Avatar */
-        patch: operations["patch_persona_avatar"];
-        trace?: never;
-    };
     "/persona/{persona_id}/public": {
         parameters: {
             query?: never;
@@ -5040,6 +5022,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/persona/states": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Agent States
+         * @description The agents the user can add, each with whether it is on for the
+         *     user.
+         */
+        get: operations["list_agent_states"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/persona/{persona_id}/preference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Agent Preference
+         * @description Add or disable an agent for the user. Disable also unpins it.
+         */
+        put: operations["set_agent_preference"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/persona/{persona_id}/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Persona Avatar */
+        get: operations["get_persona_avatar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/persona/{persona_id}/listed": {
         parameters: {
             query?: never;
@@ -5057,7 +5097,7 @@ export interface paths {
         patch: operations["patch_persona_visibility"];
         trace?: never;
     };
-    "/admin/persona/{persona_id}/featured": {
+    "/admin/persona/{persona_id}/installation-policy": {
         parameters: {
             query?: never;
             header?: never;
@@ -5070,8 +5110,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Patch Persona Featured Status */
-        patch: operations["patch_persona_featured_status"];
+        /**
+         * Patch Agent Installation Policy
+         * @description Set the organization setting of an agent and the settings of groups.
+         */
+        patch: operations["patch_agent_installation_policy"];
         trace?: never;
     };
     "/admin/persona": {
@@ -12839,6 +12882,21 @@ export interface components {
             /** Cron */
             cron: string;
         };
+        /** AgentGroupSetting */
+        AgentGroupSetting: {
+            /** Group Id */
+            group_id: number;
+            installation_policy: components["schemas"]["PluginInstallationPolicy"] | null;
+        };
+        /** AgentInstallationPolicyRequest */
+        AgentInstallationPolicyRequest: {
+            installation_policy?: components["schemas"]["PluginInstallationPolicy"] | null;
+            /**
+             * Group Settings
+             * @default []
+             */
+            group_settings: components["schemas"]["AgentGroupSetting"][];
+        };
         /** AgentIntegrationOption */
         AgentIntegrationOption: {
             /** Id */
@@ -12870,6 +12928,11 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** AgentPreferenceRequest */
+        AgentPreferenceRequest: {
+            /** Enabled */
+            enabled: boolean;
+        };
         /** AgentResponseDelta */
         AgentResponseDelta: {
             /**
@@ -12891,6 +12954,16 @@ export interface components {
             final_documents?: components["schemas"]["SearchDoc"][] | null;
             /** Pre Answer Processing Seconds */
             pre_answer_processing_seconds?: number | null;
+        };
+        /** AgentUserState */
+        AgentUserState: {
+            /** Persona Id */
+            persona_id: number;
+            installation_policy: components["schemas"]["PluginInstallationPolicy"];
+            /** Active */
+            active: boolean;
+            /** Can Toggle */
+            can_toggle: boolean;
         };
         /** AllUsersResponse */
         AllUsersResponse: {
@@ -17960,8 +18033,7 @@ export interface components {
             user_file_ids: string[];
             /** Display Priority */
             display_priority: number | null;
-            /** Is Featured */
-            is_featured: boolean;
+            installation_policy: components["schemas"]["PluginInstallationPolicy"];
             /** Builtin Persona */
             builtin_persona: boolean;
             /** Starter Messages */
@@ -19446,11 +19518,6 @@ export interface components {
             /** Email */
             email: string;
         };
-        /** IsFeaturedRequest */
-        IsFeaturedRequest: {
-            /** Is Featured */
-            is_featured: boolean;
-        };
         /** IsListedRequest */
         IsListedRequest: {
             /** Is Listed */
@@ -20874,8 +20941,7 @@ export interface components {
             is_listed: boolean;
             /** Display Priority */
             display_priority: number | null;
-            /** Is Featured */
-            is_featured: boolean;
+            installation_policy: components["schemas"]["PluginInstallationPolicy"];
             /** Builtin Persona */
             builtin_persona: boolean;
             /** Labels */
@@ -21903,16 +21969,6 @@ export interface components {
          * @enum {string}
          */
         PersonaAccessLevel: "OWNER" | "EDITOR" | "VIEWER";
-        /**
-         * PersonaAvatarRequest
-         * @description An uploaded image, or an icon; neither is the default avatar.
-         */
-        PersonaAvatarRequest: {
-            /** Uploaded Image Id */
-            uploaded_image_id?: string | null;
-            /** Icon Name */
-            icon_name?: string | null;
-        };
         /** PersonaGroupShare */
         PersonaGroupShare: {
             /** Group Id */
@@ -21920,6 +21976,7 @@ export interface components {
             /** Group Name */
             group_name: string;
             permission: components["schemas"]["PersonaSharePermission"];
+            installation_policy?: components["schemas"]["PluginInstallationPolicy"] | null;
         };
         /** PersonaGroupShareRequest */
         PersonaGroupShareRequest: {
@@ -22052,8 +22109,7 @@ export interface components {
             user_file_ids: string[];
             /** Display Priority */
             display_priority: number | null;
-            /** Is Featured */
-            is_featured: boolean;
+            installation_policy: components["schemas"]["PluginInstallationPolicy"];
             /** Builtin Persona */
             builtin_persona: boolean;
             /** Starter Messages */
@@ -22145,8 +22201,7 @@ export interface components {
             search_start_date?: string | null;
             /** Label Ids */
             label_ids?: number[] | null;
-            /** Is Featured */
-            is_featured?: boolean | null;
+            installation_policy?: components["schemas"]["PluginInstallationPolicy"] | null;
             /** Display Priority */
             display_priority?: number | null;
             /** User File Ids */
@@ -22640,10 +22695,6 @@ export interface components {
             project: components["schemas"]["UserProjectSnapshot"];
             /** Files */
             files?: components["schemas"]["UserFileSnapshot"][] | null;
-            /** Persona Id To Is Featured */
-            persona_id_to_is_featured?: {
-                [key: string]: boolean;
-            } | null;
         };
         /**
          * ProposedPairState
@@ -28885,10 +28936,14 @@ export type AdminIntegrationDetail = components['schemas']['AdminIntegrationDeta
 export type AdminSearchRequest = components['schemas']['AdminSearchRequest'];
 export type AdminSearchResponse = components['schemas']['AdminSearchResponse'];
 export type AdvancedPayload = components['schemas']['AdvancedPayload'];
+export type AgentGroupSetting = components['schemas']['AgentGroupSetting'];
+export type AgentInstallationPolicyRequest = components['schemas']['AgentInstallationPolicyRequest'];
 export type AgentIntegrationOption = components['schemas']['AgentIntegrationOption'];
 export type AgentMention = components['schemas']['AgentMention'];
+export type AgentPreferenceRequest = components['schemas']['AgentPreferenceRequest'];
 export type AgentResponseDelta = components['schemas']['AgentResponseDelta'];
 export type AgentResponseStart = components['schemas']['AgentResponseStart'];
+export type AgentUserState = components['schemas']['AgentUserState'];
 export type AllUsersResponse = components['schemas']['AllUsersResponse'];
 export type AllVersions = components['schemas']['AllVersions'];
 export type AnalyticsScriptUpload = components['schemas']['AnalyticsScriptUpload'];
@@ -29363,7 +29418,6 @@ export type IntermediateReportDelta = components['schemas']['IntermediateReportD
 export type IntermediateReportStart = components['schemas']['IntermediateReportStart'];
 export type IntervalPayload = components['schemas']['IntervalPayload'];
 export type InvitedUserSnapshot = components['schemas']['InvitedUserSnapshot'];
-export type IsFeaturedRequest = components['schemas']['IsFeaturedRequest'];
 export type IsListedRequest = components['schemas']['IsListedRequest'];
 export type IsPublicRequest = components['schemas']['IsPublicRequest'];
 export type JsonValue = components['schemas']['JsonValue'];
@@ -29527,7 +29581,6 @@ export type Permission = components['schemas']['Permission'];
 export type PermissionRegistryEntry = components['schemas']['PermissionRegistryEntry'];
 export type PermissionSyncStatus = components['schemas']['PermissionSyncStatus'];
 export type PersonaAccessLevel = components['schemas']['PersonaAccessLevel'];
-export type PersonaAvatarRequest = components['schemas']['PersonaAvatarRequest'];
 export type PersonaGroupShare = components['schemas']['PersonaGroupShare'];
 export type PersonaGroupShareRequest = components['schemas']['PersonaGroupShareRequest'];
 export type PersonaIntegrationLink = components['schemas']['PersonaIntegrationLink'];
@@ -38458,72 +38511,6 @@ export interface operations {
             };
         };
     };
-    get_persona_avatar: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                persona_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    patch_persona_avatar: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                persona_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PersonaAvatarRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     patch_user_persona_public_status: {
         parameters: {
             query?: never;
@@ -38875,6 +38862,92 @@ export interface operations {
             };
         };
     };
+    list_agent_states: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentUserState"][];
+                };
+            };
+        };
+    };
+    set_agent_preference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                persona_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentPreferenceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_persona_avatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                persona_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     patch_persona_visibility: {
         parameters: {
             query?: never;
@@ -38910,7 +38983,7 @@ export interface operations {
             };
         };
     };
-    patch_persona_featured_status: {
+    patch_agent_installation_policy: {
         parameters: {
             query?: never;
             header?: never;
@@ -38921,7 +38994,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["IsFeaturedRequest"];
+                "application/json": components["schemas"]["AgentInstallationPolicyRequest"];
             };
         };
         responses: {
