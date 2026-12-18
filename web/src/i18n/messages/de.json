@@ -18005,6 +18005,7 @@
         },
         "notes": {
           "off": "Aus",
+          "notPinned": "Nicht angeheftet",
           "shared": "Geteilt",
           "waitingForReview": "Wartet auf Prüfung",
           "signInExpired": "Anmeldung abgelaufen",

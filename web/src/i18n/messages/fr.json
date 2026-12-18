@@ -18005,6 +18005,7 @@
         },
         "notes": {
           "off": "Désactivé",
+          "notPinned": "Non épinglé",
           "shared": "Partagé",
           "waitingForReview": "En attente de vérification",
           "signInExpired": "Connexion expirée",

@@ -18005,6 +18005,7 @@
         },
         "notes": {
           "off": "Desactivado",
+          "notPinned": "Sin fijar",
           "shared": "Compartido",
           "waitingForReview": "Pendiente de revisión",
           "signInExpired": "Inicio de sesión caducado",
