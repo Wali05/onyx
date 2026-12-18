@@ -10818,9 +10818,6 @@
       },
       "viewStats": {
         "tooltip": "View Agent Stats"
-      },
-      "enableFailed": {
-        "message": "Couldn't update the agent. Try again."
       }
     },
     "editor": {
@@ -11232,8 +11229,7 @@
           "title": "Availability",
           "description": "Choose how members get this agent.",
           "groupSection": "Availability for {name}",
-          "sameAsEveryone": "Same as everyone",
-          "saveFailed": "Couldn't save the availability. Try again."
+          "sameAsEveryone": "Same as everyone"
         }
       },
       "viewer": {
