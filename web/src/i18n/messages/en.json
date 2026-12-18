@@ -16512,6 +16512,9 @@
       "newSession": {
         "label": "New Session"
       },
+      "pinnedAgents": {
+        "title": "Pinned Agents"
+      },
       "projects": {
         "title": "Projects"
       },

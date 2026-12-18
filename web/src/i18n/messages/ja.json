@@ -16512,6 +16512,9 @@
       "newSession": {
         "label": "新しいセッション"
       },
+      "pinnedAgents": {
+        "title": "ピン留めしたエージェント"
+      },
       "projects": {
         "title": "プロジェクト"
       },

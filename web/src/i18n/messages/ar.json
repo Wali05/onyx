@@ -16512,6 +16512,9 @@
       "newSession": {
         "label": "جلسة جديدة"
       },
+      "pinnedAgents": {
+        "title": "الوكلاء المثبتون"
+      },
       "projects": {
         "title": "المشاريع"
       },
