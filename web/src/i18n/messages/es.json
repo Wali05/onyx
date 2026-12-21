@@ -8307,9 +8307,6 @@
           },
           "title": "Verificación del dominio",
           "verifiedDescription": "Este dominio inicia la sesión de sus usuarios automáticamente.",
-          "verifiedToast": {
-            "message": "{domain} verificado"
-          },
           "verifyButton": {
             "label": "Verificar el dominio",
             "unclaimedTooltip": "Guarda primero el proveedor con este dominio."
@@ -8360,10 +8357,6 @@
             "createLabel": "Crear",
             "updateLabel": "Actualizar"
           },
-          "toasts": {
-            "created": "Proveedor de SSO creado",
-            "updated": "Proveedor de SSO actualizado"
-          },
           "validation": {
             "displayNameRequired": "El nombre visible es obligatorio",
             "emailDomainsMin": "Indica al menos un dominio de correo que pueda iniciar sesión",
@@ -8378,7 +8371,6 @@
         "description": "Permite que los usuarios inicien sesión con tu proveedor de identidad."
       },
       "toasts": {
-        "providerDeleted": "{name} eliminado",
         "unexpectedError": "Ocurrió un error inesperado."
       },
       "providerTypes": {
@@ -8456,6 +8448,9 @@
           "description": "Atributo SAML que contiene el correo del usuario. Por defecto usa las claves habituales.",
           "placeholder": "email"
         }
+      },
+      "search": {
+        "item": "proveedores"
       }
     },
     "standardAnswers": {
