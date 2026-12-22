@@ -277,7 +277,10 @@ reader saw).
 12. `non-synced-private-to-owner` **A non-synced document with no explicit
     sharing is private to the credential owner.**
     `onyx/db/document.py:get_access_info_for_documents` adds only the owner's email. Other users
-    need public access, a group, or a sync.
+    need public access, a group, or a sync. A personal index content pair (`role = CONTENT`)
+    adds no email and is never an open pair (`build_user_cc_pair_access_filter`): it holds an
+    admin credential and grants no one. Its documents reach a user only through the user's
+    own user pair.
 13. `no-default-group-shares` **Do not share a resource with a default group
     (Basic or Admin).** `onyx/db/user_group.py:assert_not_shared_with_default_group`
     refuses it, because Basic holds every user and Admin every admin. Use the
