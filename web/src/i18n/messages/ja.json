@@ -683,9 +683,6 @@
       },
       "totalUniqueUsers": {
         "label": "合計ユニークユーザー数"
-      },
-      "unknownError": {
-        "message": "不明なエラーが発生しました"
       }
     },
     "agents": {
@@ -708,9 +705,6 @@
           "description": "このエージェントにアクセスできるユーザーは変更されません。"
         }
       },
-      "newAgentButton": {
-        "label": "新規エージェント"
-      },
       "reorderError": {
         "message": "エージェントの並び順の更新に失敗しました"
       },
@@ -729,9 +723,6 @@
         },
         "shareItem": {
           "title": "共有"
-        },
-        "statsItem": {
-          "title": "統計"
         },
         "unlistItem": {
           "title": "エージェントを一覧から外す"
@@ -10818,9 +10809,6 @@
       },
       "unpin": {
         "tooltip": "サイドバーのピン留めを解除"
-      },
-      "viewStats": {
-        "tooltip": "エージェントの統計を表示"
       }
     },
     "editor": {
@@ -11255,6 +11243,9 @@
       "avatar": {
         "change": "アバターを変更",
         "saveFailed": "アバターを保存できませんでした。もう一度お試しください。"
+      },
+      "tabs": {
+        "activity": "アクティビティ"
       }
     }
   },
