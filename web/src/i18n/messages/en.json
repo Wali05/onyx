@@ -10919,6 +10919,9 @@
         },
         "uploadImage": {
           "label": "Upload Image"
+        },
+        "default": {
+          "label": "Default avatar"
         }
       },
       "delete": {
@@ -11280,14 +11283,13 @@
         "links": {
           "chat": "Chat",
           "copyLink": "Copy link",
-          "copyAgentId": "Copy agent ID",
-          "apiDocs": "API docs"
+          "copyAgentId": "Copy agent ID"
         }
       }
     },
     "navigation": {
       "newAgent": {
-        "label": "New",
+        "label": "Add",
         "noPermission": {
           "tooltip": "You don't have permission to create agents. Contact your admin to request access."
         }
@@ -11310,7 +11312,10 @@
       },
       "agentId": "Agent ID",
       "link": "Chat link",
-      "api": "Use with the API"
+      "avatar": {
+        "change": "Change avatar",
+        "saveFailed": "Couldn't save the avatar. Try again."
+      }
     }
   },
   "auth": {
