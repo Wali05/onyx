@@ -23379,8 +23379,6 @@ export interface components {
             linked_users: number;
             /** Renamed Users */
             renamed_users: number;
-            /** Stranded Users */
-            stranded_users: number;
             /** Stranded User Emails */
             stranded_user_emails: string[];
         };
