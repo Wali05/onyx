@@ -176,7 +176,15 @@ URL, the search tool's chunk expansion
 (`onyx/tools/tool_implementations/search/search_utils.py`), the postgres tool's
 document rows
 (`onyx/tools/tool_implementations/postgres/postgres_tool.py:_rechecked_rows`) and the suggested-question
-candidates (`server/features/suggested_questions/selection.py`). The rollout flag does not gate it: it fails closed. The
+candidates (`server/features/suggested_questions/selection.py`).
+A synced
+grant is checked the same way (`SYNC_CHECK`, with the user's own connection on
+`Connector.integration_id`) when every perm-synced pair that grants the document
+has `Connector.search_time_check`. A user with no connection drops the chunk with
+a `NOT_CONNECTED` notice; the anonymous user drops it with no notice. When the
+document ACL in Postgres no longer names the user (the revoke task removed the
+email, and the metadata sync has not written the index yet), the document is
+ungranted and drops with no call. The rollout flag does not gate it: it fails closed. The
 exclusion set becomes a `must_not` on `document_id` in the OpenSearch query
 (`IndexFilters.excluded_document_ids`).
 Stack B: a template's content pair grants no one. Before the first successful
