@@ -188,6 +188,18 @@ The list endpoint never adds a node the filter drops. A listed node whose parent
 is not listed moves under the source root with `parent_hidden` set
 (`backend/onyx/server/features/hierarchy/api.py:_reparent_under_root`), so a
 user who can read a folder but not the folder above it can still browse to it.
+EE then runs the personal index node re-check
+(`ee/onyx/personal_index/recheck/hierarchy.py:recheck_hierarchy_nodes`) on the
+list, search, get and node-documents routes. A node whose only grant is the
+user's own user pair is shown only when the source answers GRANTED; any other
+outcome hides it and adds a `recheck_notices` entry (the get route has no
+notices: it answers 404, as for a missing node). A node that only the user's
+hidden-from-chat pairs claim, or whose connector was deleted during the
+request, is hidden with no source call and no notice. The node-documents route
+also leaves out the user's exclusion set, documents of a hidden or
+non-granting own user pair, and user-pair-only documents whose stored parent
+the user's pair does not claim (a shared document stores the parent that one
+reader saw).
 
 ---
 
