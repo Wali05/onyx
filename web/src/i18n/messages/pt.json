@@ -8316,9 +8316,6 @@
           "cancelButton": {
             "label": "Cancelar"
           },
-          "configField": {
-            "optionalTitle": "{label} (Opcional)"
-          },
           "displayNameField": {
             "description": "Rótulo exibido no botão de entrada.",
             "placeholder": "Company A",
@@ -8328,8 +8325,8 @@
             "description": "Somente e-mails destes domínios podem entrar por este provedor.",
             "optionalDescription": "Somente e-mails destes domínios podem entrar por este provedor. Recomendado, mas você pode deixar vazio para permitir qualquer um.",
             "placeholder": "Adicione um domínio (ex.: onyx.app)",
-            "recommendedTitle": "Domínios de e-mail permitidos (recomendado)",
-            "title": "Domínios de e-mail permitidos"
+            "title": "Domínios de e-mail permitidos",
+            "recommendedSuffix": "(recomendado)"
           },
           "header": {
             "createDescription": "Adicione um provedor de SSO para a entrada.",
