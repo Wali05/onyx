@@ -381,6 +381,17 @@ def _assert_persona_update_within_managed_scope(
     user: User,
     db_session: Session,
 ) -> None:
+    _assert_persona_edit_within_managed_scope(
+        persona_id, request.groups, user, db_session
+    )
+
+
+def _assert_persona_edit_within_managed_scope(
+    persona_id: int | None,
+    requested_groups: list[int] | None,
+    user: User,
+    db_session: Session,
+) -> None:
     """GATE 2 for a scoped group manager on the create/update path. Global holders and
     non-managers are untouched. A SCOPED manager may only act on a currently-private agent
     whose groups — current and requested — are ones they manage. Groups and privacy are
@@ -408,7 +419,7 @@ def _assert_persona_update_within_managed_scope(
         current_group_ids = [group.id for group in persona.groups]
         current_is_public = persona.is_public
     requested_group_ids = (
-        list(request.groups) if request.groups is not None else current_group_ids
+        list(requested_groups) if requested_groups is not None else current_group_ids
     )
     # Personal (no-group) agent: not a group-scoped resource, so nothing to authorize.
     if not current_group_ids and not requested_group_ids:
@@ -2011,6 +2022,8 @@ def update_persona_avatar(
     persona = fetch_persona_by_id_for_user(
         db_session=db_session, persona_id=persona_id, user=user, get_editable=True
     )
+    # The same group-manager gate as a whole-agent save; the groups stay.
+    _assert_persona_edit_within_managed_scope(persona_id, None, user, db_session)
     persona.uploaded_image_id = uploaded_image_id
     persona.icon_name = icon_name
     db_session.commit()
