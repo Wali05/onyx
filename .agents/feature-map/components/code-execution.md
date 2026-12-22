@@ -383,7 +383,11 @@ exec_command (bash for Claude models; SHELL_SHAPES) / write_stdin / apply_patch 
                                         (the service's takeover flag and the target's
                                         origin, by WHATWG URL rules: the URL, the back or
                                         forward destination, none for a blank new tab,
-                                        else the tab) and one grant read,
+                                        else the tab) and one grant read. The
+                                        allowed sites also include the user's list
+                                        and, in a run's chat, the automation's list
+                                        (db/browser_sites.py); `approve_always` on
+                                        the card adds to one of them,
                                         and keeps the sites that the call may use in the
                                         cache for that tool call only (once: that call
                                         only), keyed by chat, run ID, call ID and call

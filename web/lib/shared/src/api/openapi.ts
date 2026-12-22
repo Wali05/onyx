@@ -1897,6 +1897,26 @@ export interface paths {
         patch: operations["update_user_default_browser_api"];
         trace?: never;
     };
+    "/user/browser-allowed-sites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update User Browser Allowed Sites Api
+         * @description Replace the sites that the sandbox browser uses without asking.
+         */
+        put: operations["update_user_browser_allowed_sites_api"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/user/default-model": {
         parameters: {
             query?: never;
@@ -13081,7 +13101,7 @@ export interface components {
          * ApprovalChoice
          * @enum {string}
          */
-        ApprovalChoice: "approve_once" | "approve_session" | "approve_command" | "reject";
+        ApprovalChoice: "approve_once" | "approve_session" | "approve_command" | "approve_always" | "reject";
         /**
          * ApprovalDecidedVia
          * @enum {string}
@@ -13755,6 +13775,14 @@ export interface components {
             document_id: string;
             /** Boost */
             boost: number;
+        };
+        /**
+         * BrowserAllowedSitesRequest
+         * @description The whole list of sites that the sandbox browser uses without asking.
+         */
+        BrowserAllowedSitesRequest: {
+            /** Sites */
+            sites: string[];
         };
         /**
          * BrowserTarget
@@ -23708,6 +23736,8 @@ export interface components {
             integration_problems: components["schemas"]["TaskIntegrationProblem"][];
             /** Integrations */
             integrations: components["schemas"]["IntegrationLinkConfiguration-Output"][];
+            /** Browser Allowed Sites */
+            browser_allowed_sites: string[];
         };
         /**
          * ScheduledTaskListItem
@@ -23775,6 +23805,8 @@ export interface components {
             status?: ("ACTIVE" | "PAUSED") | null;
             /** Integrations */
             integrations?: components["schemas"]["IntegrationLinkConfiguration-Input"][] | null;
+            /** Browser Allowed Sites */
+            browser_allowed_sites?: string[] | null;
         };
         /**
          * ScheduledTaskRunStatus
@@ -26555,6 +26587,11 @@ export interface components {
              * @default true
              */
             can_approve_for_chat: boolean;
+            /**
+             * Can Approve Always
+             * @default false
+             */
+            can_approve_always: boolean;
             /** Agent Name */
             agent_name?: string | null;
             /**
@@ -27593,6 +27630,11 @@ export interface components {
             theme_contrast?: number | null;
             default_app_mode: components["schemas"]["DefaultAppMode"];
             default_browser: components["schemas"]["DefaultBrowser"];
+            /**
+             * Browser Allowed Sites
+             * @default []
+             */
+            browser_allowed_sites: string[];
             interface_font: components["schemas"]["InterfaceFont"];
             response_font: components["schemas"]["ResponseFont"];
             motion: components["schemas"]["MotionPreference"];
@@ -28656,6 +28698,8 @@ export interface components {
             integration_problems: components["schemas"]["TaskIntegrationProblem"][];
             /** Integrations */
             integrations: components["schemas"]["IntegrationLinkConfiguration-Output"][];
+            /** Browser Allowed Sites */
+            browser_allowed_sites: string[];
             /** Unviewed Run Count */
             unviewed_run_count: number;
             /** History */
@@ -28909,6 +28953,7 @@ export type BodyVerifyRequestTokenAuthRequestVerifyTokenPost = components['schem
 export type BodyVerifyVerifyAuthVerifyPost = components['schemas']['Body_verify_verify_auth_verify_post'];
 export type BoostDoc = components['schemas']['BoostDoc'];
 export type BoostUpdateRequest = components['schemas']['BoostUpdateRequest'];
+export type BrowserAllowedSitesRequest = components['schemas']['BrowserAllowedSitesRequest'];
 export type BrowserTarget = components['schemas']['BrowserTarget'];
 export type BrowserUploadResponse = components['schemas']['BrowserUploadResponse'];
 export type BudgetUnit = components['schemas']['BudgetUnit'];
@@ -32997,6 +33042,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["DefaultBrowserRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_user_browser_allowed_sites_api: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrowserAllowedSitesRequest"];
             };
         };
         responses: {
