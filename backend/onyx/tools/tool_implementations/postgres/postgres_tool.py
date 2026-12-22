@@ -13,6 +13,7 @@ and a statement timeout.
 import base64
 import hashlib
 import json
+import secrets
 from collections.abc import Callable
 from datetime import datetime, timezone
 from typing import Any
@@ -22,6 +23,7 @@ from typing_extensions import override
 
 from onyx.access.hierarchy_access import get_user_external_group_ids
 from onyx.agents.tools import ToolInvocation
+from onyx.cache.factory import get_cache_backend
 from onyx.configs.constants import DocumentSource
 from onyx.context.search.models import SearchDoc, SearchDocsResponse
 from onyx.db.engine.sql_engine import get_session_with_current_tenant
@@ -74,6 +76,7 @@ from onyx.tools.tool_implementations.postgres.models import (
     PostgresToolTable,
 )
 from onyx.utils.logger import setup_logger
+from onyx.utils.variable_functionality import fetch_ee_implementation_or_noop
 
 logger = setup_logger()
 
@@ -420,6 +423,44 @@ def _encode_cursor(
     return token.rstrip("=")
 
 
+# A cursor names the last row of its page: its title or date and its id.
+# When the re-check dropped that row, the cursor stays on the server and the
+# model gets a random key for it.
+_STORED_CURSOR_PREFIX = "s."
+_STORED_CURSOR_TTL_S = 60 * 60
+
+
+def _stored_cursor_key(key: str) -> str:
+    return f"postgres_tool_cursor:{key}"
+
+
+def _cursor_for_model(token: str, row_shown: bool) -> str:
+    if row_shown:
+        return token
+    key = secrets.token_urlsafe(16)
+    get_cache_backend().set(_stored_cursor_key(key), token, ex=_STORED_CURSOR_TTL_S)
+    return _STORED_CURSOR_PREFIX + key
+
+
+def _cursor_from_model(token: str) -> str:
+    if not token.startswith(_STORED_CURSOR_PREFIX):
+        return token
+    stored = get_cache_backend().get(
+        _stored_cursor_key(token.removeprefix(_STORED_CURSOR_PREFIX))
+    )
+    if stored is None:
+        raise _reject("This cursor expired. Start again without a cursor.")
+    return stored.decode()
+
+
+def _cursor_row_shown(
+    cursor_document_id: str, shown: list[tuple[Document, DocumentSource]]
+) -> bool:
+    """Whether the document the cursor names is a row the model sees. A
+    content cursor can name a document that was scanned and not listed."""
+    return any(doc.id == cursor_document_id for doc, _ in shown)
+
+
 def _decode_cursor(token: str, query_key: str, order: DocumentOrder) -> DocumentCursor:
     try:
         padded = token + "=" * (-len(token) % 4)
@@ -456,6 +497,25 @@ def _decode_content_cursor(
     return ContentCursor(
         path=path, sort_value=cursor.sort_value, document_id=cursor.document_id
     )
+
+
+def _rechecked_rows(
+    db_session: Session, user: User, rows: list[tuple[Document, DocumentSource]]
+) -> list[tuple[Document, DocumentSource]]:
+    """The personal index re-check (EE): a document whose grant needs a check
+    at the source (the user's user pair, a checked synced grant) is listed
+    only when the source still grants it to the user. The selection runs on
+    the tool's session (its snapshot), so the call needs no second pooled
+    connection."""
+    if not rows:
+        return rows
+    document_ids = [doc.id for doc, _ in rows]
+    kept = fetch_ee_implementation_or_noop(
+        "onyx.personal_index.recheck.run",
+        "recheck_document_ids",
+        set(document_ids),
+    )(user, document_ids, None, db_session=db_session)
+    return [(doc, source) for doc, source in rows if doc.id in kept]
 
 
 def _date_or_unknown(value: datetime | None) -> str:
@@ -581,6 +641,13 @@ def _format_document_page(
     """`total` is set on a first page that has more pages after it, when the
     count finished in time. `partial` marks a page cut short by the time
     budget: its cursor only shows that more documents remain to check."""
+    if not lines and next_cursor is not None:
+        # The personal index re-check left out every row of this page.
+        return (
+            "No documents you can open on this page. More documents match. "
+            "To get the next page, call again with the same filters, order_by "
+            f"and cursor set to this next_cursor value.\nnext_cursor: {next_cursor}"
+        )
     if not lines:
         if continued:
             return "No more matching documents."
@@ -776,7 +843,7 @@ class PostgresTool(Tool):
             )
         query_key = _document_query_key(args, self._scope)
         after = (
-            _decode_cursor(args.cursor, query_key, args.order_by)
+            _decode_cursor(_cursor_from_model(args.cursor), query_key, args.order_by)
             if args.cursor is not None
             else None
         )
@@ -801,13 +868,17 @@ class PostgresTool(Tool):
                 prior_emails=self._user.prior_emails,
                 **filters,
             )
+        shown = _rechecked_rows(db_session, self._user, page.rows)
         next_cursor = (
-            _encode_cursor(page.next_cursor, query_key)
+            _cursor_for_model(
+                _encode_cursor(page.next_cursor, query_key),
+                _cursor_row_shown(page.next_cursor.document_id, shown),
+            )
             if page.next_cursor is not None
             else None
         )
         return _citable_rows_result(
-            [_document_to_search_doc(doc, source) for doc, source in page.rows],
+            [_document_to_search_doc(doc, source) for doc, source in shown],
             lambda lines: _format_document_page(
                 lines,
                 total=total,
@@ -863,19 +934,25 @@ class PostgresTool(Tool):
             )
         query_key = _document_query_key(args, self._scope)
         after = (
-            _decode_content_cursor(args.cursor, query_key, args.order_by)
+            _decode_content_cursor(
+                _cursor_from_model(args.cursor), query_key, args.order_by
+            )
             if args.cursor is not None
             else None
         )
         page = content_filter.list_page(args.order_by, after, args.limit)
+        shown = _rechecked_rows(db_session, self._user, page.rows)
         next_cursor = (
-            _encode_cursor(
-                DocumentCursor(
-                    sort_value=page.next_cursor.sort_value,
-                    document_id=page.next_cursor.document_id,
+            _cursor_for_model(
+                _encode_cursor(
+                    DocumentCursor(
+                        sort_value=page.next_cursor.sort_value,
+                        document_id=page.next_cursor.document_id,
+                    ),
+                    query_key,
+                    page.next_cursor.path,
                 ),
-                query_key,
-                page.next_cursor.path,
+                _cursor_row_shown(page.next_cursor.document_id, shown),
             )
             if page.next_cursor is not None
             else None
@@ -906,7 +983,7 @@ class PostgresTool(Tool):
             )
 
         return _citable_rows_result(
-            [_document_to_search_doc(doc, source) for doc, source in page.rows],
+            [_document_to_search_doc(doc, source) for doc, source in shown],
             _format,
             context,
             call_index,
