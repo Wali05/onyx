@@ -10840,7 +10840,7 @@
         "message": "Couldn't update the pin. Try again."
       },
       "share": {
-        "tooltip": "Share Agent"
+        "tooltip": "Share"
       },
       "unpin": {
         "tooltip": "Unpin from Sidebar"

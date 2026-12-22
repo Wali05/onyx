@@ -10840,7 +10840,7 @@
         "message": "Die Anheftung konnte nicht aktualisiert werden. Versuche es erneut."
       },
       "share": {
-        "tooltip": "Agent teilen"
+        "tooltip": "Teilen"
       },
       "unpin": {
         "tooltip": "Von Seitenleiste lösen"

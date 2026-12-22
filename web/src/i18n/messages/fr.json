@@ -10840,7 +10840,7 @@
         "message": "Impossible de mettre à jour l’épinglage. Réessayez."
       },
       "share": {
-        "tooltip": "Partager l'agent"
+        "tooltip": "Partager"
       },
       "unpin": {
         "tooltip": "Détacher de la barre latérale"
