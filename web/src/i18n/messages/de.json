@@ -8376,13 +8376,13 @@
       },
       "providerTypes": {
         "googleOauth": {
-          "description": "Google als Identitätsanbieter verwenden."
+          "description": "Google als Identitätsanbieter verwenden"
         },
         "oidc": {
-          "description": "Einen generischen OpenID-Connect-Anbieter verbinden."
+          "description": "Einen generischen OpenID-Connect-Anbieter verbinden"
         },
         "saml": {
-          "description": "Einen SAML-Identitätsanbieter verbinden."
+          "description": "Einen SAML-Identitätsanbieter verbinden"
         }
       },
       "configFields": {
