@@ -14,6 +14,7 @@ from onyx.tools.models import (
     ToolApprovalScope,
     ToolOptions,
 )
+from onyx.tools.plugin_hooks import ToolPreToolUse
 from onyx.tools.tool_implementations.sandbox.browser_tools import (
     BrowserActTool,
     BrowserBackend,
@@ -21,8 +22,8 @@ from onyx.tools.tool_implementations.sandbox.browser_tools import (
 from onyx.tools.tool_implementations.sandbox.models import BrowserTarget
 
 
-class HookAsks(BrowserBackend):
-    """A browser whose every call a plugin hook asks the user about."""
+class SiteAsks(BrowserBackend):
+    """A browser whose calls ask about a site, as after a sign-in."""
 
     target = BrowserTarget.SANDBOX
     site_scope = ToolApprovalScope(builtin_action="onyx:browser.site", auto=True)
@@ -36,12 +37,15 @@ class HookAsks(BrowserBackend):
         return ToolApprovalDetails(
             display_name="Sandbox browser actions on a.example",
             builtin_action="onyx:browser.site:https://a.example",
-            ask_reason="A hook wants the user to confirm.",
         )
 
 
 def hook_call() -> tuple[BrowserActTool, ToolCall]:
-    tool = BrowserActTool(HookAsks())
+    """A call that a PreToolUse plugin hook asked the user to confirm."""
+    tool = BrowserActTool(SiteAsks())
+    hook = MagicMock(spec=ToolPreToolUse)
+    hook.ask_reason.return_value = "A hook wants the user to confirm."
+    tool.pre_tool_use = hook
     return tool, ToolCall(
         id="c1", name=tool.name, arguments={"action": "click", "ref": "e1"}
     )
