@@ -2715,20 +2715,25 @@ def test_each_new_or_resumed_scheduled_task_asks(
     )
 
 
-def test_a_hooks_ask_waits_for_the_user_in_the_auto_mode(chat: ApprovalChat) -> None:
+def test_a_hooks_ask_waits_for_the_user_in_the_auto_mode(
+    db_session: Session, chat: ApprovalChat
+) -> None:
     """The Auto Approve Model never decides a call that a plugin hook asked
-    the user to confirm: the call opens a request for the user."""
+    the user to confirm: the call saves a request that waits for the user."""
     tool, call = hook_call()
-    opened = MagicMock(spec=PendingToolInput)
-    with (
-        patch.object(
-            run_store,
-            "decide_auto_approval",
-            side_effect=AssertionError("the model decided"),
-        ),
-        patch.object(run_store, "open_tool_approval", return_value=opened),
+    with patch.object(
+        run_store,
+        "decide_auto_approval",
+        side_effect=AssertionError("the model decided"),
     ):
         result = _store(chat, [tool]).request_approval(
             MagicMock(spec=Run, id=str(chat.response_id)), call, None, tool
         )
-    assert result is opened
+    assert isinstance(result, PendingToolInput)
+    [row] = chat.rows(db_session)
+    assert str(row.id) == result.request_id
+    assert (row.tool_call_id, row.decision, row.reason) == (
+        call.id,
+        None,
+        "A hook wants the user to confirm.",
+    )
