@@ -271,7 +271,7 @@ class StorelessAutoApprovals(ToolApprovals):
         details = tool.approval_details(call.arguments, run_id=run.id, call_id=call.id)
         if details is None:
             return None
-        if not scope.auto:
+        if not scope.auto or details.ask_reason is not None:
             return cannot_ask_result(call.name)
         token = CURRENT_TENANT_ID_CONTEXTVAR.set(self._tenant_id)
         try:

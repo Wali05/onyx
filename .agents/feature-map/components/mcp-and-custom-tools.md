@@ -1129,7 +1129,8 @@ integrations/chat_tools.py:build_integration_chat_tools   once per model respons
                                    integration_action_id)
   Auto (an Ask in a chat in the Auto approval mode) -> the same scope with
     auto=True and the action's read_only hint; with no AUTO_APPROVAL model,
-    Auto acts as Ask
+    Auto acts as Ask; a call that a PreToolUse hook asks about (ask_reason)
+    never goes to the model
 built-in tool: tool.approval = ToolApprovalScope(builtin_action="onyx:<operation>"), set
   where the tool is built; no policy covers it
   Tool.bind -> AgentTool.approval_tool (Tool.approval_tool, read per call)
